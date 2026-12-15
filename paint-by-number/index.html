@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Color by number</title>
-<meta name="claude:search" content="A paint-by-number coloring game for kids. Pick a picture or your own photo, choose a color from the paint tray at the bottom, and every spot that uses that color lights up with stripes; tap the spots to paint them. When every spot is painted, the simplified painting fades into the full detailed picture with confetti. Also known as color by number or number painting.">
+<meta name="claude:search" content="A paint-by-number coloring game for kids. Pick a picture or your own photo and a difficulty from easy to challenging, choose a color from the paint tray at the bottom, and every spot that uses that color lights up with stripes; tap the spots to paint them. When every spot is painted, the simplified painting fades into the full detailed picture with confetti. Also known as color by number or number painting.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#13b5c8">
@@ -27,8 +27,8 @@ button:focus-visible,label:focus-within{outline:4px solid var(--sun);outline-off
 .logo svg{width:64px;height:64px;flex:none}
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:700}
 .sub{margin:4px 0 0;font-size:18px}
-.levels{display:flex;background:rgba(255,255,255,.22);border-radius:999px;padding:5px;gap:4px}
-.levels button{color:#fff;padding:8px 18px;border-radius:999px;min-height:44px;font-weight:600;font-size:18px}
+.levels{display:flex;flex-wrap:wrap;justify-content:center;background:rgba(255,255,255,.22);border-radius:999px;padding:5px;gap:4px}
+.levels button{color:#fff;padding:8px 16px;border-radius:999px;min-height:44px;font-weight:600;font-size:18px}
 .levels button[aria-pressed=true]{background:#fff;color:#0b6f7c}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:18px;padding:18px 20px 48px;max-width:1100px;margin:0 auto;width:100%}
 .pic{background:var(--card);border-radius:26px;padding:10px 10px 12px;box-shadow:0 6px 0 rgba(0,0,0,.13);text-align:center;font-weight:600;font-size:20px;position:relative;transition:transform .15s}
@@ -81,6 +81,7 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:700}
 .drops span:nth-child(2){animation-delay:.15s}.drops span:nth-child(3){animation-delay:.3s}.drops span:nth-child(4){animation-delay:.45s}
 @keyframes hop{50%{translate:0 -18px}}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:30}
+@media(max-width:480px){.levels{flex-wrap:nowrap;width:100%}.levels button{flex:1 1 auto;padding:8px 6px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -93,7 +94,7 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:700}
       <div><h1>Color by number</h1><p class="sub">Pick a picture, then paint every spot!</p></div>
     </div>
     <div class="levels" role="group" aria-label="How tricky">
-      <button data-l="0">Easy</button><button data-l="1">Medium</button><button data-l="2">Tricky</button>
+      <button data-l="0">Easy</button><button data-l="1">Medium</button><button data-l="2">Tricky</button><button data-l="3">Challenging</button>
     </div>
   </div>
   <div class="grid" id="grid"></div>
@@ -318,7 +319,7 @@ function lab(r,g,b){r=LUT[r];g=LUT[g];b=LUT[b];let x=(r*.4124+g*.3576+b*.1805)/.
 function rgb(L,a,b){let y=(L+16)/116,x=a/500+y,z=y-b/200;const f=t=>t**3>.008856?t**3:(t-16/116)/7.787;x=f(x)*.95047;y=f(y);z=f(z)*1.08883;const g=v=>{v=v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055;return Math.max(0,Math.min(255,Math.round(v*255)))};return[g(x*3.2406-y*1.5372-z*.4986),g(-x*.9689+y*1.8758+z*.0415),g(x*.0557-y*.204+z*1.057)]}
 
 /* ---------- turning a picture into paint-by-number regions ---------- */
-const LEVELS=[{k:6,minA:70,minIn:15,hiA:1400},{k:9,minA:36,minIn:11,hiA:700},{k:13,minA:18,minIn:8,hiA:330}];
+const LEVELS=[{k:6,minA:70,minIn:15,hiA:1400},{k:9,minA:36,minIn:11,hiA:700},{k:13,minA:18,minIn:8,hiA:330},{k:26,minA:10,minIn:7,hiA:200}];
 const WORK=240,UP=4;
 
 function comps(lab,w,h){const n=w*h,reg=new Int32Array(n).fill(-1),st=new Int32Array(n),size=[],col=[];let cnt=0;
