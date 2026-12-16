@@ -80,19 +80,26 @@ SCENES.push(
   [[300,520],[480,530],[660,520]].forEach(([x,y])=>{soft(c,4,()=>ell(c,x,y,40,18,0,'rgba(40,0,12,.45)'));circ(c,x,y,8,'#e0b54a')});
   [[130,520],[830,520]].forEach(([x,y])=>{circ(c,x,y,14,'#e0b54a');for(let k=0;k<9;k++)line(c,[[x,y+10],[x-14+k*3.5,y+70]],k%2?'#f6d36b':'#b8872a',3)});
   soft(c,10,()=>ell(c,480,515,250,34,0,'rgba(0,0,0,.45)'));
-  // tiara metal
-  const gold=lin(c,230,0,730,0,['#8a6414','#fff2b8','#c9971f','#fff6d0','#9a7016']);
-  c.beginPath();c.ellipse(480,500,250,46,0,Math.PI*1.02,Math.PI*1.98,false);c.strokeStyle=gold;c.lineWidth=16;c.stroke();
-  const peaks=[[260,430,60],[350,380,90],[480,330,150],[610,380,90],[700,430,60]];
-  c.lineWidth=7;c.strokeStyle=gold;c.lineJoin='round';
-  peaks.forEach(([x,y,hh],i)=>{c.beginPath();c.moveTo(x-50,y+hh*.55+10);c.bezierCurveTo(x-40,y+20,x-12,y+10,x,y);c.bezierCurveTo(x+12,y+10,x+40,y+20,x+50,y+hh*.55+10);c.stroke();
-    c.beginPath();c.arc(x-22,y+hh*.45,16,0,TAU);c.arc(x+22,y+hh*.45,16,0,TAU);c.lineWidth=5;c.stroke();c.lineWidth=7});
-  const gem=(x,y,rx,ry,col)=>{soft(c,8,()=>circ(c,x,y,rx*1.6,col.replace(')',',.35)').replace('rgb','rgba')));ell(c,x,y,rx+6,ry+6,0,gold);ell(c,x,y,rx,ry,0,rad(c,x-rx*.3,y-ry*.3,1,Math.max(rx,ry)*1.2,['#ffffff',col,shade('#000000',.05)]));
-    c.save();c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.clip();for(let k=0;k<6;k++)line(c,[[x,y],[x+Math.cos(k)*rx*2,y+Math.sin(k)*ry*2]],'rgba(255,255,255,.25)',2);c.restore();sparkle(c,x-rx*.35,y-ry*.4,rx*.6,'#fff')};
-  gem(480,360,34,42,'rgb(214,40,92)');gem(350,410,20,24,'rgb(60,130,230)');gem(610,410,20,24,'rgb(60,130,230)');gem(260,450,14,16,'rgb(214,40,92)');gem(700,450,14,16,'rgb(214,40,92)');
-  for(let i=0;i<22;i++){const a=Math.PI*(1.06+i*.04);circ(c,480+Math.cos(a)*250,500+Math.sin(a)*46,6,'#f4fbff')}
+  // tiara: one solid gold piece (band + crown) so every part connects
+  const yb=x=>500+40*Math.sqrt(Math.max(0,1-((x-480)/262)**2));
+  const bump=(x,cx,hh,wd)=>{const d=Math.abs(x-cx)/wd;return d<1?hh*Math.pow(1-d,1.35):0};
+  const top=x=>yb(x)-16-Math.max(14,bump(x,480,185,92),bump(x,350,122,74),bump(x,610,122,74),bump(x,250,76,56),bump(x,710,76,56));
+  const gold=lin(c,0,300,0,560,['#f4d77a','#d8a93a','#b07f1c']);
+  c.beginPath();c.moveTo(216,yb(216)+16);
+  for(let x=216;x<=744;x+=4)c.lineTo(x,yb(x)+16);
+  for(let x=744;x>=216;x-=2)c.lineTo(x,top(x));
+  c.closePath();c.fillStyle=gold;c.fill();c.lineWidth=5;c.strokeStyle='#7a5410';c.lineJoin='round';c.stroke();
+  [[480,185],[350,122],[610,122],[250,76],[710,76]].forEach(([x,hh])=>{circ(c,x,yb(x)-16-hh-4,11,'#7a5410');circ(c,x,yb(x)-16-hh-4,8,'#f6dc8a')});
+  // band highlight and pearls
+  c.beginPath();for(let x=226;x<=734;x+=4)c.lineTo(x,yb(x)-2);c.lineWidth=6;c.strokeStyle='rgba(255,245,200,.7)';c.stroke();
+  for(let i=0;i<9;i++){const x=270+i*52.5;circ(c,x,yb(x)+6,8,'#fbf6ea');circ(c,x-2,yb(x)+4,3,'#ffffff')}
+  const gem=(x,y,rx,ry,col)=>{ell(c,x,y,rx+12,ry+12,0,'#f0c95a');ell(c,x,y,rx+5,ry+5,0,'#8a5f10');ell(c,x,y,rx,ry,0,rad(c,x-rx*.3,y-ry*.3,1,Math.max(rx,ry)*1.2,['#ffffff',col,shade(col,-.35)]));
+    sparkle(c,x-rx*.35,y-ry*.4,rx*.55,'#fff')};
+  gem(480,yb(480)-100,30,40,'#1fa36a');
+  gem(350,yb(350)-74,22,26,'#3c82e6');gem(610,yb(610)-74,22,26,'#3c82e6');
+  gem(250,yb(250)-46,13,15,'#9b4be0');gem(710,yb(710)-46,13,15,'#9b4be0');
   c.restore();
-  c.save();c.globalCompositeOperation='lighter';for(let i=0;i<8;i++){const x=260+r()*440,y=330+r()*170;soft(c,4,()=>circ(c,x,y,10,'rgba(255,255,230,.5)'));sparkle(c,x,y,16,'rgba(255,255,240,.9)')}c.restore();
+  c.save();c.globalCompositeOperation='lighter';[[455,365],[520,420],[330,450],[640,455]].forEach(([x,y])=>sparkle(c,x,y,14,'rgba(255,255,240,.85)'));c.restore();
   grain(c,w,h,9,82);
 }},
 {id:'realgown',name:'The royal ballgown',tags:'princesses realistic',draw(c,w,h,r){
